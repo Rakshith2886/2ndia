@@ -20,49 +20,44 @@ pipeline {
 
         stage('Build') {
             steps {
-                echo 'Building Java project...'
-                bat 'mvn -B clean compile'
+                echo 'Building Java project'
+                bat 'mvn clean compile'
             }
         }
 
         stage('Test') {
             steps {
-                echo 'Executing JUnit test cases...'
-                bat 'mvn -B test'
-            }
-            post {
-                always {
-                    junit allowEmptyResults: true, testResults: '**/target/surefire-reports/*.xml'
-                }
+                echo 'Executing test cases'
+                bat 'mvn test'
             }
         }
 
         stage('Package') {
             steps {
-                echo 'Creating application JAR...'
-                bat 'mvn -B package -DskipTests'
+                echo 'Creating application package'
+                bat 'mvn package'
             }
         }
 
         stage('SonarQube Analysis') {
             steps {
-                echo 'Analyzing source code with SonarQube...'
+                echo 'Analyzing source code'
                 withSonarQubeEnv('SonarQube') {
-                    bat 'mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.projectKey=dockerhub-java-app'
+                    bat 'mvn org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.projectKey=dockerhub-java-app'
                 }
             }
         }
 
         stage('Docker Build') {
             steps {
-                echo 'Building Docker image...'
+                echo 'Building Docker image'
                 bat 'docker build -t %IMAGE_NAME%:%IMAGE_TAG% .'
             }
         }
 
         stage('Docker Hub Login and Push') {
             steps {
-                echo 'Pushing Docker image to Docker Hub...'
+                echo 'Pushing Docker image to Docker Hub'
                 withCredentials([usernamePassword(
                     credentialsId: 'dockerhub-credentials',
                     usernameVariable: 'DOCKER_USER',
@@ -83,12 +78,13 @@ pipeline {
 
     post {
         success {
-            echo 'Pipeline executed successfully!'
+            echo 'Pipeline executed successfully'
         }
         failure {
-            echo 'Pipeline execution failed. Check Console Output.'
+            echo 'Pipeline execution failed'
         }
     }
 }
+
 
 
