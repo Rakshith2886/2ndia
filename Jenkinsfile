@@ -57,7 +57,6 @@ pipeline {
 
         stage('Docker Hub Login and Push') {
             steps {
-                echo 'Pushing Docker image to Docker Hub'
                 withCredentials([usernamePassword(
                     credentialsId: 'dockerhub-credentials',
                     usernameVariable: 'DOCKER_USER',
@@ -78,13 +77,17 @@ pipeline {
 
     post {
         success {
-            echo 'Pipeline executed successfully'
+            echo 'Application built, analyzed in SonarQube, and Docker image pushed successfully.'
         }
         failure {
-            echo 'Pipeline execution failed'
+            echo 'Pipeline failed. Check the Console Output.'
+        }
+        always {
+            echo 'Pipeline execution finished.'
         }
     }
 }
+
 
 
 
