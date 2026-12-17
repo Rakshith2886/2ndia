@@ -18,44 +18,46 @@ pipeline {
             }
         }
 
-        stage('Build & Test') {
+        stage('Build') {
             steps {
-                echo 'Compiling and running JUnit tests...'
-                bat 'mvn -B clean test'
+                echo 'Building Java project'
+                bat 'mvn clean compile'
             }
-            post {
-                always {
-                    junit allowEmptyResults: true, testResults: '**/target/surefire-reports/*.xml'
-                }
+        }
+
+        stage('Test') {
+            steps {
+                echo 'Executing test cases'
+                bat 'mvn test'
             }
         }
 
         stage('Package') {
             steps {
-                echo 'Packaging application JAR...'
-                bat 'mvn -B package -DskipTests'
+                echo 'Creating application package'
+                bat 'mvn package'
             }
         }
 
         stage('SonarQube Analysis') {
             steps {
-                echo 'Running SonarQube code analysis...'
+                echo 'Analyzing source code'
                 withSonarQubeEnv('SonarQube') {
-                    bat 'mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.projectKey=dockerhub-java-app'
+                    bat 'mvn org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.projectKey=dockerhub-java-app'
                 }
             }
         }
 
         stage('Docker Build') {
             steps {
-                echo 'Building Docker image...'
+                echo 'Building Docker image'
                 bat 'docker build -t %IMAGE_NAME%:%IMAGE_TAG% .'
             }
         }
 
-        stage('Docker Hub Login & Push') {
+        stage('Docker Hub Login and Push') {
             steps {
-                echo 'Pushing image to Docker Hub...'
+                echo 'Pushing Docker image to Docker Hub'
                 withCredentials([usernamePassword(
                     credentialsId: 'dockerhub-credentials',
                     usernameVariable: 'DOCKER_USER',
@@ -76,13 +78,11 @@ pipeline {
 
     post {
         success {
-            echo 'Build, SonarQube analysis, and Docker Hub push succeeded!'
+            echo 'Pipeline executed successfully'
         }
         failure {
-            echo 'Pipeline failed. Check the Console Output for details.'
-        }
-        always {
-            echo 'Pipeline execution finished.'
+            echo 'Pipeline execution failed'
         }
     }
 }
+
